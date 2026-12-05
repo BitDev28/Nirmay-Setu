@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Swasthya Setu — Unified Civic Healthcare Platform</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Subtle Civic Tricolour Hairline -->
+    <div class="tricolour-bar"></div>
+
+    <!-- Top Accessibility & Utility Bar -->
+    <div class="utility-bar">
+      <div class="utility-inner">
+        <div class="utility-group">
+          <span id="txt-lang-label">Language:</span>
+          <button class="util-btn active" data-lang="en">English</button>
+          <button class="util-btn" data-lang="bn">বাংলা</button>
+          <button class="util-btn" data-lang="hi">हिन्दी</button>
+        </div>
+        <div class="utility-group">
+          <button id="btn-font-dec" class="font-box-btn" title="Smaller Text">A-</button>
+          <button id="btn-font-reset" class="font-box-btn active" title="Normal Text">A</button>
+          <button id="btn-font-inc" class="font-box-btn" title="Larger Text">A+</button>
+          <button id="btn-portal-toggle" class="staff-oval-btn">Hospital Staff</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Civic Header -->
+    <header class="main-header">
+      <div class="header-inner">
+        <button id="btn-brand-home" class="brand-btn">
+          <div class="brand-badge">+</div>
+          <div>
+            <div id="txt-app-name" class="brand-title">Swasthya Setu</div>
+            <div id="txt-tagline" class="brand-sub">Unified Civic Healthcare &amp; Emergency Navigation</div>
+          </div>
+        </button>
+
+        <div class="header-controls">
+          <select id="corner-location-select" class="select-box" aria-label="District Location"></select>
+          <button id="btn-header-sos" class="btn btn-emergency">SOS 108</button>
+        </div>
+      </div>
+
+      <!-- Desktop Civic Navigation -->
+      <nav id="desktop-nav" class="civic-nav">
+        <div class="civic-nav-inner">
+          <button class="nav-tab active" data-view="home">Home</button>
+          <button class="nav-tab" data-view="doctors">Doctors &amp; Rural</button>
+          <button class="nav-tab" data-view="hospitals">Hospitals (Live Beds)</button>
+          <button class="nav-tab" data-view="diagnostics">Find a Lab</button>
+          <button class="nav-tab" data-view="blood">Blood Banks</button>
+          <button class="nav-tab" data-view="ambulance">Ambulance &amp; Oxygen</button>
+          <button class="nav-tab" data-view="firstAid">First-Aid &amp; AI</button>
+          <button class="nav-tab" data-view="camps">Health Camps</button>
+          <button class="nav-tab" data-view="schemes">Govt Schemes</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="app-main" class="container"></main>
+
+    <!-- Clean Civic Footer -->
+    <footer class="civic-footer">
+      <div class="civic-footer-inner">
+        <div>
+          <strong>Swasthya Setu</strong> • Citizen Health &amp; Emergency Navigation Portal (West Bengal)
+        </div>
+        <div>
+          Helplines: <strong>108</strong> (Ambulance) • <strong>102</strong> (Maternal) • <strong>104</strong> (Health) • Last reviewed: Dec 2026
+        </div>
+      </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-nav" class="mobile-nav">
+      <button class="mobile-nav-btn active" data-view="home">Home</button>
+      <button class="mobile-nav-btn" data-view="doctors">Doctors</button>
+      <button class="mobile-nav-btn" data-view="hospitals">Hospitals</button>
+      <button class="mobile-nav-btn" data-view="diagnostics">Labs</button>
+      <button class="mobile-nav-btn" data-view="firstAid">First-Aid</button>
+    </nav>
+
+    <!-- Modal Root -->
+    <div id="modal-root"></div>
+
+    <!-- Toast Root -->
+    <div id="toast-root" class="toast hidden"></div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
