@@ -1,6 +1,6 @@
 const TRANSLATIONS = {
   en: {
-    appName: 'Swasthya Setu',
+    appName: 'Nirmoy Marg',
     tagline: 'Unified Civic Healthcare & Emergency Navigation',
     langLabel: 'Language:',
     sosBtn: 'SOS 108',
@@ -507,14 +507,14 @@ const BLOOD_BANKS = [
 ];
 
 const AMBULANCES = [
-  { id: 'amb-1', name: '108 / 102 WB Govt Emergency Ambulance', type: 'ALS (Govt Free)', eta: '8–12 mins', area: 'All Howrah & Rural Blocks', charges: 'Free', phone: '108' },
-  { id: 'amb-2', name: 'Jeevan Rekha Cardiac Ambulance', type: 'ALS (Ventilator)', eta: '10 mins', area: 'Shibpur, Howrah Maidan, Bally', charges: '₹1,200 base', phone: '+91 98302 99108' },
-  { id: 'amb-3', name: 'Uluberia Gramin Ambulance Seva', type: 'BLS (Oxygen)', eta: '7 mins', area: 'Uluberia, Bagnan, Amta, Panchla', charges: '₹500 base', phone: '+91 97331 44012' }
+  { id: 'amb-1', name: '108 / 102 WB Govt Emergency Ambulance', type: 'ALS (Govt Free)', eta: '8–12 mins', area: 'All Howrah & Rural Blocks', charges: 'Free', available: true, phone: '108' },
+  { id: 'amb-2', name: 'Jeevan Rekha Cardiac Ambulance', type: 'ALS (Ventilator)', eta: '10 mins', area: 'Shibpur, Howrah Maidan, Bally', charges: '₹1,200 base', available: true, phone: '+91 98302 99108' },
+  { id: 'amb-3', name: 'Uluberia Gramin Ambulance Seva', type: 'BLS (Oxygen)', eta: '7 mins', area: 'Uluberia, Bagnan, Amta, Panchla', charges: '₹500 base', available: true, phone: '+91 97331 44012' }
 ];
 
 const OXYGEN_SUPPLIERS = [
-  { id: 'ox-1', name: 'Howrah Prana Oxygen Seva (24x7)', capacity: '10L & 47L Cylinders', rent: '₹250 / day', refill: '₹350', delivery: 'Home Delivery (45 mins)', phone: '+91 98314 66700' },
-  { id: 'ox-2', name: 'Uluberia Red Cross Oxygen Bank', capacity: '10L Portable Cylinder', rent: 'Free (Deposit ₹2,000)', refill: '₹300', delivery: 'Pickup / Volunteer Drop', phone: '+91 94338 12004' }
+  { id: 'ox-1', name: 'Howrah Prana Oxygen Seva (24x7)', capacity: '10L & 47L Cylinders', cylinders: 14, rent: '₹250 / day', refill: '₹350', delivery: 'Home Delivery (45 mins)', phone: '+91 98314 66700' },
+  { id: 'ox-2', name: 'Uluberia Red Cross Oxygen Bank', capacity: '10L Portable Cylinder', cylinders: 6, rent: 'Free (Deposit ₹2,000)', refill: '₹300', delivery: 'Pickup / Volunteer Drop', phone: '+91 94338 12004' }
 ];
 
 const FIRST_AID_PROTOCOLS = [
