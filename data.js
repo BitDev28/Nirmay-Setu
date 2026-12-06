@@ -1,6 +1,6 @@
 const TRANSLATIONS = {
   en: {
-    appName: 'Nirmoy Marg',
+    appName: 'Nirmay Setu',
     tagline: 'Unified Civic Healthcare & Emergency Navigation',
     langLabel: 'Language:',
     sosBtn: 'SOS 108',
@@ -43,7 +43,7 @@ const TRANSLATIONS = {
     }
   },
   bn: {
-    appName: 'স্বাস্থ্য সেতু',
+    appName: 'স্নির্ময় সেতু',
     tagline: 'সমন্বিত নাগরিক স্বাস্থ্যসেবা ও জরুরি সহায়তা',
     langLabel: 'ভাষা:',
     sosBtn: 'জরুরি ১০৮',
@@ -86,7 +86,7 @@ const TRANSLATIONS = {
     }
   },
   hi: {
-    appName: 'स्वास्थ्य सेतु',
+    appName: 'निर्मय सेतु',
     tagline: 'एकीकृत नागरिक स्वास्थ्य एवं आपातकालीन सहायता',
     langLabel: 'भाषा:',
     sosBtn: 'SOS 108',
