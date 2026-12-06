@@ -1,5 +1,5 @@
 // ==========================================================================
-// Swasthya Setu — Vanilla JavaScript Controller (No Frameworks)
+// Nirmoy Marg — Vanilla JavaScript Controller (No Frameworks)
 // ==========================================================================
 
 const state = {
@@ -44,7 +44,7 @@ const state = {
   chatMessages: [
     {
       role: 'bot',
-      text: 'Namaskar! I am the Swasthya Setu First-Aid & Health Assistant. Ask about first-aid steps (snake bite, bleeding, chest pain, burns, heatstroke, choking) or nearby ICU/blood/doctors. Note: I am not a doctor and cannot diagnose or prescribe.'
+      text: 'Namaskar! I am the Nirmoy Marg First-Aid & Health Assistant. Ask about first-aid steps (snake bite, bleeding, chest pain, burns, heatstroke, choking) or nearby ICU/blood/doctors. Note: I am not a doctor and cannot diagnose or prescribe.'
     }
   ],
 
@@ -556,7 +556,7 @@ function renderDoctorsView() {
       </div>
     ` : `
       <div class="alert-box alert-amber">
-        <strong>Qualification &amp; Scope Transparency:</strong> Swasthya Setu clearly distinguishes Registered Medical Practitioners (MBBS/AYUSH), Government ANM/ASHA Health Workers, and Sub-Health Centres.
+        <strong>Qualification &amp; Scope Transparency:</strong> Nirmoy Marg clearly distinguishes Registered Medical Practitioners (MBBS/AYUSH), Government ANM/ASHA Health Workers, and Sub-Health Centres.
       </div>
       <div class="grid-3">
         ${(ruralList.length ? ruralList : RURAL_PROVIDERS).map((r) => `
@@ -749,7 +749,7 @@ function renderBloodView() {
     </div>
 
     <div class="alert-box alert-amber">
-      <strong>Medical Disclaimer:</strong> Displayed stock is indicative. Swasthya Setu does not guarantee availability or cross-match compatibility. Confirm directly with the blood bank.
+      <strong>Medical Disclaimer:</strong> Displayed stock is indicative. Nirmoy Marg does not guarantee availability or cross-match compatibility. Confirm directly with the blood bank.
     </div>
 
     <div class="chip-row">
