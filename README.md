@@ -1,4 +1,4 @@
-Swasthya Setu (Plain HTML, CSS & JavaScript)
+Nirmay Setu (Plain HTML, CSS & JavaScript)
 =============================================
 Files:
 - index.html : Main page structure
