@@ -132,7 +132,6 @@ const TRANSLATIONS = {
 
 const LOCATIONS = [
   { name: 'Purulia, West Bengal', lat: 23.3330, lng: 86.3670 },
-  { name: 'Raghunathpur, Purulia', lat: 23.5450, lng: 86.6740 },
   { name: 'Howrah, West Bengal', lat: 22.5736, lng: 88.3251 },
   { name: 'Kolkata, West Bengal', lat: 22.5726, lng: 88.3639 },
   { name: 'Bankura, West Bengal', lat: 23.2324, lng: 87.0716 }
