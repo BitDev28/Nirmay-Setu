@@ -28,9 +28,16 @@ const state = {
   ambOxTab: 'ambulance',
   campVillageFilter: 'all',
 
-  // Staff State
+  // Staff Live Synced State
   hospitals: JSON.parse(JSON.stringify(INITIAL_HOSPITALS)),
+  bloodBanks: JSON.parse(JSON.stringify(BLOOD_BANKS)),
+  oxygenSuppliers: JSON.parse(JSON.stringify(OXYGEN_SUPPLIERS)),
+  ambulances: JSON.parse(JSON.stringify(AMBULANCES)),
   staffHospId: 'hosp-1',
+  staffBloodBankId: 'bb-1',
+  staffBloodGroup: 'O-',
+  staffRole: 'hospital', // 'hospital' | 'blood' | 'oxygen' | 'admin'
+  staffTab: 'beds', // 'beds' | 'blood' | 'oxygen'
 
   // First-Aid & AI Chat
   selectedProtocolId: 'snake',
@@ -752,7 +759,7 @@ function renderBloodView() {
     </div>
 
     <div class="grid-2">
-      ${BLOOD_BANKS.map((bb) => {
+      ${state.bloodBanks.map((bb) => {
         const st = bb.stock[state.selectedBloodGroup];
         return `
           <div class="card" style="margin-bottom:0;">
@@ -788,10 +795,13 @@ function renderAmbulanceView() {
 
     ${state.ambOxTab === 'ambulance' ? `
       <div class="grid-3">
-        ${AMBULANCES.map((a) => `
+        ${state.ambulances.map((a) => `
           <div class="card" style="margin-bottom:0;">
             <div class="card-body">
-              <span class="badge badge-red">${a.type}</span>
+              <div style="display:flex; justify-content:space-between; gap:6px;">
+                <span class="badge badge-red">${a.type}</span>
+                <span class="badge ${a.available ? 'badge-green' : 'badge-amber'}">${a.available ? 'Available' : 'On Trip'}</span>
+              </div>
               <div class="card-title one-line" style="margin-top:8px;">${a.name}</div>
               <p style="font-size:12px; margin:8px 0;"><strong>Area:</strong> ${a.area}<br/><strong>ETA:</strong> ${a.eta}<br/><strong>Charges:</strong> ${a.charges}</p>
             </div>
@@ -803,12 +813,18 @@ function renderAmbulanceView() {
       </div>
     ` : `
       <div class="grid-2">
-        ${OXYGEN_SUPPLIERS.map((o) => `
+        ${state.oxygenSuppliers.map((o) => `
           <div class="card" style="margin-bottom:0;">
-            <span class="badge badge-teal">In Stock</span>
-            <div class="card-title" style="margin-top:6px;">${o.name}</div>
-            <p style="font-size:12px; margin:8px 0;"><strong>Capacity:</strong> ${o.capacity}<br/><strong>Rent:</strong> ${o.rent} • <strong>Refill:</strong> ${o.refill}<br/><strong>Delivery:</strong> ${o.delivery}</p>
-            <button class="btn btn-teal full-width" onclick="showToast('Calling ${o.phone}')">Call ${o.phone}</button>
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between; gap:6px;">
+                <span class="badge ${o.cylinders > 0 ? 'badge-teal' : 'badge-red'}">${o.cylinders > 0 ? o.cylinders + ' Cylinders In Stock' : 'Out of Stock'}</span>
+              </div>
+              <div class="card-title one-line" style="margin-top:8px;">${o.name}</div>
+              <p style="font-size:12px; margin:8px 0;"><strong>Capacity:</strong> ${o.capacity}<br/><strong>Rent:</strong> ${o.rent} • <strong>Refill:</strong> ${o.refill}<br/><strong>Delivery:</strong> ${o.delivery}</p>
+            </div>
+            <div class="card-footer">
+              <button class="btn btn-teal full-width" onclick="showToast('Calling ${o.phone}')">Call ${o.phone}</button>
+            </div>
           </div>
         `).join('')}
       </div>
@@ -927,47 +943,147 @@ function renderSchemesView() {
 }
 
 function renderStaffDashboard() {
+  const canBeds = state.staffRole === 'hospital' || state.staffRole === 'admin';
+  const canBlood = state.staffRole === 'blood' || state.staffRole === 'admin';
+  const canOxygen = state.staffRole === 'oxygen' || state.staffRole === 'admin';
+
+  const roleLabels = {
+    hospital: 'Hospital Bed Manager',
+    blood: 'Blood Bank Officer',
+    oxygen: 'Oxygen & Ambulance Coordinator',
+    admin: 'Super Admin (All Portals)'
+  };
+
   const h = state.hospitals.find((x) => x.id === state.staffHospId) || state.hospitals[0];
+  const bb = state.bloodBanks.find((x) => x.id === state.staffBloodBankId) || state.bloodBanks[0];
+  const st = bb.stock[state.staffBloodGroup];
+
   return `
     <div class="card" style="border-left:4px solid var(--teal-rural);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
         <div>
-          <span class="badge badge-teal">AUTHORISED HOSPITAL STAFF PORTAL</span>
-          <div class="card-title" style="margin-top:6px;">Live Bed &amp; Facility Status Updater</div>
-          <p style="font-size:13px; color:var(--text-muted);">Changes sync immediately to the Citizen App.</p>
+          <span class="badge badge-teal">ROLE: ${roleLabels[state.staffRole] || 'STAFF'}</span>
+          <div class="card-title" style="margin-top:6px;">Authorised Live Status Updater</div>
+          <p style="font-size:13px; color:var(--text-muted);">Every update syncs immediately with the Citizen App.</p>
         </div>
-        <button class="btn btn-navy" onclick="setView('hospitals')">View Live on Citizen App →</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="state.staffAuthenticated=false; openStaffGateModal();">Switch Role</button>
+          <button class="btn btn-navy" onclick="setView('home')">View Citizen App →</button>
+        </div>
+      </div>
+
+      <div class="lab-pill-row">
+        ${canBeds ? `<button class="lab-pill ${state.staffTab === 'beds' ? 'active' : ''}" onclick="state.staffTab='beds'; render();">Hospital Beds &amp; Facilities</button>` : ''}
+        ${canBlood ? `<button class="lab-pill ${state.staffTab === 'blood' ? 'active' : ''}" onclick="state.staffTab='blood'; render();">Live Blood Bank Stock</button>` : ''}
+        ${canOxygen ? `<button class="lab-pill ${state.staffTab === 'oxygen' ? 'active' : ''}" onclick="state.staffTab='oxygen'; render();">Oxygen &amp; Ambulances</button>` : ''}
       </div>
     </div>
 
-    <div class="chip-row">
-      ${state.hospitals.map((item) => `
-        <button class="chip-btn ${item.id === h.id ? 'active' : ''}" onclick="state.staffHospId='${item.id}'; render();">${item.name}</button>
-      `).join('')}
-    </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div class="card-title">${h.name}</div>
-        <span class="badge badge-green">Updated: ${h.lastUpdated}</span>
+    ${state.staffTab === 'beds' && canBeds ? `
+      <div class="chip-row">
+        ${state.hospitals.map((item) => `
+          <button class="chip-btn ${item.id === h.id ? 'active' : ''}" onclick="state.staffHospId='${item.id}'; render();">${item.name}</button>
+        `).join('')}
       </div>
-      <div class="grid-3">
-        ${[
-          { key: 'generalBeds', label: 'General Beds' },
-          { key: 'icuBeds', label: 'ICU Beds' },
-          { key: 'emergencyBeds', label: 'Emergency Beds' }
-        ].map((b) => `
-          <div class="metric-box">
-            <div class="metric-lbl">${b.label}</div>
-            <div class="metric-val" style="margin:8px 0;">${h[b.key]}</div>
-            <div style="display:flex; justify-content:center; gap:8px;">
-              <button class="btn btn-outline" onclick="updateStaffBed('${h.id}', '${b.key}', -1)">−</button>
-              <button class="btn btn-navy" onclick="updateStaffBed('${h.id}', '${b.key}', 1)">+</button>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div class="card-title">${h.name}</div>
+          <span class="badge badge-green">Updated: ${h.lastUpdated}</span>
+        </div>
+        <div class="grid-3">
+          ${[
+            { key: 'generalBeds', label: 'General Beds' },
+            { key: 'icuBeds', label: 'ICU Beds' },
+            { key: 'emergencyBeds', label: 'Emergency Beds' }
+          ].map((b) => `
+            <div class="metric-box">
+              <div class="metric-lbl">${b.label}</div>
+              <div class="metric-val" style="margin:8px 0;">${h[b.key]}</div>
+              <div style="display:flex; justify-content:center; gap:8px;">
+                <button class="btn btn-outline" onclick="updateStaffBed('${h.id}', '${b.key}', -1)">−</button>
+                <button class="btn btn-navy" onclick="updateStaffBed('${h.id}', '${b.key}', 1)">+</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    ${state.staffTab === 'blood' && canBlood ? `
+      <div class="chip-row">
+        ${state.bloodBanks.map((item) => `
+          <button class="chip-btn ${item.id === bb.id ? 'active' : ''}" onclick="state.staffBloodBankId='${item.id}'; render();">${item.name}</button>
+        `).join('')}
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div class="card-title">${bb.name}</div>
+          <span class="badge badge-green">Updated: ${bb.updated}</span>
+        </div>
+        <div class="chip-row">
+          ${['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((bg) => `
+            <button class="chip-btn ${state.staffBloodGroup === bg ? 'active' : ''}" onclick="state.staffBloodGroup='${bg}'; render();">${bg}</button>
+          `).join('')}
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          ${[
+            { key: 'whole', label: 'Whole Blood Units' },
+            { key: 'prbc', label: 'PRBC Units' },
+            { key: 'platelets', label: 'Platelets Units' },
+            { key: 'plasma', label: 'Plasma Units' }
+          ].map((comp) => `
+            <div class="metric-box">
+              <div class="metric-lbl">${state.staffBloodGroup} • ${comp.label}</div>
+              <div class="metric-val" style="margin:8px 0;">${st[comp.key]}</div>
+              <div style="display:flex; justify-content:center; gap:8px;">
+                <button class="btn btn-outline" onclick="updateStaffBlood('${bb.id}', '${state.staffBloodGroup}', '${comp.key}', -1)">−</button>
+                <button class="btn btn-emergency" onclick="updateStaffBlood('${bb.id}', '${state.staffBloodGroup}', '${comp.key}', 1)">+</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    ${state.staffTab === 'oxygen' && canOxygen ? `
+      <h3 class="section-heading">Live Oxygen Cylinder Stock</h3>
+      <div class="grid-2">
+        ${state.oxygenSuppliers.map((o) => `
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-body">
+              <span class="badge ${o.cylinders > 0 ? 'badge-teal' : 'badge-red'}">${o.cylinders > 0 ? 'In Stock' : 'Empty'}</span>
+              <div class="card-title one-line" style="margin-top:8px;">${o.name}</div>
+              <div class="metric-box" style="margin-top:10px;">
+                <div class="metric-lbl">CYLINDERS AVAILABLE</div>
+                <div class="metric-val" style="margin:6px 0;">${o.cylinders}</div>
+                <div style="display:flex; justify-content:center; gap:8px;">
+                  <button class="btn btn-outline" onclick="updateStaffOxygen('${o.id}', -1)">−</button>
+                  <button class="btn btn-teal" onclick="updateStaffOxygen('${o.id}', 1)">+</button>
+                </div>
+              </div>
             </div>
           </div>
         `).join('')}
       </div>
-    </div>
+
+      <h3 class="section-heading">Live Ambulance Dispatch Status</h3>
+      <div class="grid-3">
+        ${state.ambulances.map((a) => `
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-body">
+              <span class="badge ${a.available ? 'badge-green' : 'badge-amber'}">${a.available ? 'Available' : 'On Trip'}</span>
+              <div class="card-title one-line" style="margin-top:8px;">${a.name}</div>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">${a.area}</p>
+            </div>
+            <div class="card-footer">
+              <button class="btn ${a.available ? 'btn-outline' : 'btn-primary'} full-width" onclick="toggleStaffAmbulance('${a.id}')">
+                ${a.available ? 'Mark On Trip' : 'Mark Available'}
+              </button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
   `;
 }
 
@@ -998,6 +1114,30 @@ function runSymptomRouter() {
 function updateStaffBed(hospId, field, delta) {
   state.hospitals = state.hospitals.map((h) =>
     h.id === hospId ? { ...h, [field]: Math.max(0, h[field] + delta), lastUpdated: 'Just now' } : h
+  );
+  render();
+}
+
+function updateStaffBlood(bbId, group, comp, delta) {
+  state.bloodBanks = state.bloodBanks.map((bb) => {
+    if (bb.id !== bbId) return bb;
+    const nextStock = { ...bb.stock };
+    nextStock[group] = { ...nextStock[group], [comp]: Math.max(0, nextStock[group][comp] + delta) };
+    return { ...bb, stock: nextStock, updated: 'Just now' };
+  });
+  render();
+}
+
+function updateStaffOxygen(oxId, delta) {
+  state.oxygenSuppliers = state.oxygenSuppliers.map((o) =>
+    o.id === oxId ? { ...o, cylinders: Math.max(0, o.cylinders + delta) } : o
+  );
+  render();
+}
+
+function toggleStaffAmbulance(ambId) {
+  state.ambulances = state.ambulances.map((a) =>
+    a.id === ambId ? { ...a, available: !a.available } : a
   );
   render();
 }
@@ -1042,21 +1182,31 @@ function openStaffGateModal() {
     <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
       <div class="modal-box">
         <div class="modal-head">
-          <strong>Hospital Staff Gate</strong>
+          <strong>Staff Portal Login Gate</strong>
           <button class="util-btn" onclick="closeModal()">✕</button>
         </div>
         <form class="modal-body" onsubmit="verifyStaffPin(event)">
           <p style="font-size:13px; color:var(--text-muted);">
-            This area is restricted to authorised hospital staff for updating live bed counts.
+            Select your department or enter your 4-digit PIN to update live resources.
           </p>
           <div>
-            <label class="field-label" for="staff-pin-input">Enter 4-Digit Staff PIN (Demo PIN: 1234)</label>
+            <label class="field-label" for="staff-role-select">Department / Role</label>
+            <select id="staff-role-select" class="select-box full-width" onchange="const map={hospital:'1234',blood:'2222',oxygen:'3333',admin:'9999'}; document.getElementById('staff-pin-hint').textContent='Demo PIN for this role: ' + map[this.value];">
+              <option value="hospital">Hospital Bed Manager (PIN: 1234)</option>
+              <option value="blood">Blood Bank Officer (PIN: 2222)</option>
+              <option value="oxygen">Oxygen &amp; Ambulance Coordinator (PIN: 3333)</option>
+              <option value="admin">Super Admin — All Portals (PIN: 9999)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="staff-pin-input">Enter 4-Digit Staff PIN</label>
             <input id="staff-pin-input" type="password" inputmode="numeric" maxlength="4" class="input-box full-width" placeholder="1234" required />
+            <div id="staff-pin-hint" style="font-size:11px; color:var(--text-muted); margin-top:4px;">Demo PIN for this role: 1234</div>
           </div>
           <div id="staff-pin-error" style="font-size:12px; color:var(--emergency-red); font-weight:700;" class="hidden">
-            Incorrect PIN. Please enter 1234 for demo access.
+            Incorrect PIN for the selected role.
           </div>
-          <button type="submit" class="btn btn-navy full-width">Unlock Staff Dashboard</button>
+          <button type="submit" class="btn btn-navy full-width">Unlock Staff Portal</button>
         </form>
       </div>
     </div>
@@ -1067,12 +1217,18 @@ function openStaffGateModal() {
 
 function verifyStaffPin(e) {
   e.preventDefault();
+  const role = document.getElementById('staff-role-select')?.value || 'hospital';
   const val = (document.getElementById('staff-pin-input')?.value || '').trim();
-  if (val === '1234') {
+  const pins = { hospital: '1234', blood: '2222', oxygen: '3333', admin: '9999' };
+  const defaultTabs = { hospital: 'beds', blood: 'blood', oxygen: 'oxygen', admin: 'beds' };
+
+  if (val === pins[role] || val === '9999') {
     state.staffAuthenticated = true;
+    state.staffRole = val === '9999' ? 'admin' : role;
+    state.staffTab = defaultTabs[state.staffRole];
     state.portalMode = 'staff';
     closeModal();
-    showToast('Hospital Staff Portal unlocked');
+    showToast('Staff Portal unlocked');
     render();
   } else {
     document.getElementById('staff-pin-error')?.classList.remove('hidden');
